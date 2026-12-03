@@ -2,6 +2,8 @@
 // 모든 조각은 평평한 종이 카드: 윤곽(pts) + 겹친 인쇄(paint). 스킬의 countryside 예제 조각은 쓰지 않는다.
 import * as P2 from 'papercraft/lib/paperkit-2d.js';
 export const D = P2.draw2;
+// 성능: 종이 가장자리 떨림은 유지하되 윤곽 점 간격을 4배로 (기본 roughen은 카드 한 장에 600~700점 = 삼각형 ~2,900개)
+const rough = (pts, r) => { const b = P2.bbox(pts), m = Math.min(b.w, b.h); return P2.roughen(pts, r, { step: Math.max(0.12 * m, Math.max(b.w, b.h) / 60) }); };
 
 // ---- 팔레트: 눈 내린 겨울 저녁의 한국 아파트 단지 -------------------------------------------------------------
 // 땅은 차가운 눈(밝고 채도 낮음), 카드는 크림 벽 + 벽돌·청록 띠, 따뜻한 창문 불빛이 주인공 색.
@@ -193,7 +195,7 @@ export function pine(r, { h = 7, w = 4.4, tiers = 5 } = {}) {
     tips.push([hw, y0 - droop, y1]);
   }
   R.push([0, h]);
-  const pts = P2.roughen([...R, ...R.slice(0, -1).reverse().map(([x, y]) => [-x, y])], r);
+  const pts = rough([...R, ...R.slice(0, -1).reverse().map(([x, y]) => [-x, y])], r);
   const paint = (P) => {
     P.gradient(C.pineB, C.pine, 0); P.felt(0.6);
     P.layer((g) => g.fillRect(-tw * 1.1, -0.2, tw * 2.2, tH + 0.4), C.bark, { lip: 0.5, depth: 0.5 });
@@ -223,7 +225,7 @@ export function bareTree(r, { h = 7.5, w = 5.4, berries = false } = {}) {
     for (const b of br) { g.lineWidth = bw * 2.4; g.beginPath(); g.moveTo(0, b.y0); g.quadraticCurveTo(b.mx, b.my, b.x1, b.y1); g.stroke();
       const a = Math.atan2(b.y1 - b.my, b.x1 - b.mx); g.lineWidth = bw * 1.1;
       for (const da of [-0.55, 0, 0.5]) { g.beginPath(); g.moveTo(b.x1, b.y1); g.lineTo(b.x1 + Math.cos(a + da) * w * 0.12, Math.min(h * 1.0, b.y1 + Math.sin(a + da) * w * 0.12)); g.stroke(); } } };
-  const pts = P2.roughen(P2.fromDrawing(draw, { w: w * 1.15, h: h * 1.05, name: 'bare tree' }), r);
+  const pts = rough(P2.fromDrawing(draw, { w: w * 1.15, h: h * 1.05, name: 'bare tree' }), r);
   const paint = (P) => {
     P.gradient(P2.shade(C.branch, -0.15), P2.shade(C.branch, 0.12), 0); P.felt(0.6);
     P.marks('hatch', { color: P2.shade(C.branch, -0.35), alpha: 0.4, size: 0.035, angle: 1.3 });
@@ -237,7 +239,7 @@ export function bareTree(r, { h = 7.5, w = 5.4, berries = false } = {}) {
 }
 /** 눈 덮인 회양목 생울타리(낮은 카드). */
 export function hedge(r, { w = 3.6, h = 1.3 } = {}) {
-  const pts = P2.roughen(P2.shape.mound(r, { w, h, lobes: 7, depth: 0.16 }), r);
+  const pts = rough(P2.shape.mound(r, { w, h, lobes: 7, depth: 0.16, n: 44 }), r);
   const paint = (P) => {
     P.gradient(C.pineB, P2.shade(C.green, -0.1), 0); P.felt(0.6);
     P.marks('leaf', { color: P2.shade(C.green, 0.15), alpha: 0.6, size: 0.12, density: 0.9 });
@@ -249,7 +251,7 @@ export function hedge(r, { w = 3.6, h = 1.3 } = {}) {
 }
 /** 치워 쌓아 둔 눈더미의 돛 한 장(겹쳐 세움). */
 export function snowSail(r, { w = 3, h = 1.4, k = 0 } = {}) {
-  const pts = P2.roughen(P2.shape.mound(r, { w, h, lobes: 4, depth: 0.1 }), r), col = [C.snowShade, '#d2dae9', C.snow][Math.min(2, k)];
+  const pts = rough(P2.shape.mound(r, { w, h, lobes: 4, depth: 0.1, n: 32 }), r), col = [C.snowShade, '#d2dae9', C.snow][Math.min(2, k)];
   const paint = (P) => { P.gradient(P2.shade(col, -0.06), P2.shade(col, 0.06), 0); P.felt(0.35); P.marks('dab', { color: P2.shade(col, -0.12), alpha: 0.35, size: 0.1, density: 0.4 }); if (k === 0) P.marks('dot', { color: '#8a8696', alpha: 0.5, size: 0.04, density: 0.3 }); P.innerShade(C.snowInk, { alpha: 0.3, blurPx: 8 }); };
   return [pts, paint];
 }

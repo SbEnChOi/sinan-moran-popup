@@ -38,7 +38,9 @@ const HERO_AT = [3.6, 7.0];
 const H = createHarness({ ground: C.ground, stock: '#eef1f6', mood: 'winter', moods, play: true,
   view: { pitch: 47, dist: 84, target: [1.5, 2.0, -0.8] }, testView: { dist: 34, target: [1, 2, -2] },
   bounds: { x0: -70, x1: 70, z0: -66, z1: 46 },
-  walkArea: { x0: -21, x1: 21, z0: -14, z1: 19 }, camBox: { x0: -3, x1: 5, z0: -3, z1: 5 }, subject: HERO_AT });
+  walkArea: { x0: -21, x1: 21, z0: -14, z1: 19 }, camBox: { x0: -3, x1: 5, z0: -3, z1: 5 }, subject: HERO_AT,
+  // 성능: 초점 흐림 탭 40 -> 24(생성 시에만 바뀌는 셰이더 상수), 화면 접촉 그늘(SSAO) 끔, 샤픈 끔 (three-js.md 9장의 저사양 단계)
+  lens: { taps: 24, ao: 0, sharpen: 0 } });
 const { walk, flags } = H;
 let RES = 1;
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
